@@ -68,12 +68,12 @@ https://www.python.org/downloads/
 **الخطوة ٢ — نزّل المشروع من GitHub**
 افتح صفحة المشروع، واضغط الزرار الأخضر، وبعدها نزّل الملف المضغوط:
 ```
-https://github.com/MoayadAB/Jarvis
+https://github.com/AbbasAbdalmoneim/Jarvis
 Code  →  Download ZIP
 ```
 أو لو عندك Git:
 ```
-git clone https://github.com/MoayadAB/Jarvis.git
+git clone https://github.com/AbbasAbdalmoneim/Jarvis.git
 ```
 فك الضغط في مكان ثابت، مثلاً مجلد المستندات (ما تخليه في التنزيلات عشان ما يتمسح بالغلط).
 

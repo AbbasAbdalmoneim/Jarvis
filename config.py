@@ -56,6 +56,14 @@ TTS_RATE_AR = _env("JARVIS_TTS_RATE_AR", "+0%")
 TTS_PITCH_AR = _env("JARVIS_TTS_PITCH_AR", "+0Hz")
 TTS_RATE_EN = _env("JARVIS_TTS_RATE_EN", "+4%")
 TTS_PITCH_EN = _env("JARVIS_TTS_PITCH_EN", "-2Hz")
+# Gemini voice (sounds human). Needs a free key from https://aistudio.google.com/apikey -> run gemini_key.bat
+GEMINI_API_KEY = _env("JARVIS_GEMINI_KEY", os.getenv("GEMINI_API_KEY", "") or "")
+GEMINI_TTS_MODEL = _env("JARVIS_GEMINI_TTS_MODEL", "gemini-3.1-flash-tts-preview")
+GEMINI_VOICE = _env("JARVIS_GEMINI_VOICE", "Charon")
+GEMINI_FOR = _env("JARVIS_GEMINI_FOR", "ar").lower()  # ar = Arabic only, all = English too, off
+GEMINI_STYLE_AR = _env("JARVIS_GEMINI_STYLE_AR", "Read this aloud in natural, everyday Sudanese Arabic, like a calm, confident, "
+                       "warm male assistant talking to a friend, at a natural conversational pace")
+GEMINI_STYLE_EN = _env("JARVIS_GEMINI_STYLE_EN", "Read this aloud in a calm, refined British accent, like a loyal butler")
 VOICE_FX = _bool("JARVIS_VOICE_FX", False)  # optional "digital" shimmer on the voice
 # .env files made by the first version still carry its old voice defaults -> use the newer, more natural ones
 if _env("JARVIS_VOICE_AR", "") == "ar-SA-HamedNeural" and _env("JARVIS_VOICE_FX", "").lower() == "true":

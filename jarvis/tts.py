@@ -15,6 +15,7 @@ import queue
 import sys
 import tempfile
 import threading
+import time
 import wave
 
 import numpy as np
@@ -38,7 +39,12 @@ class TTS:
         c = self.cfg
         voice, rate, pitch = (c.VOICE_AR, c.TTS_RATE_AR, c.TTS_PITCH_AR) if ar else (c.VOICE_EN, c.TTS_RATE_EN, c.TTS_PITCH_EN)
         audio = None
-        if self._edge_ok:
+        if self._use_gemini(ar):
+            try:
+                audio = self._gemini(text, ar)
+            except Exception as e:
+                self._gemini_fail(e)
+        if audio is None and self._edge_ok:
             try:
                 audio = self._edge(text, voice, rate, pitch)
             except Exception as e:
@@ -48,6 +54,64 @@ class TTS:
         if audio is not None and self.cfg.VOICE_FX:
             audio = self._fx(audio)
         return audio
+
+    # ------------------------------------------------------------ Gemini
+    def _use_gemini(self, ar: bool) -> bool:
+        c = self.cfg
+        if not c.GEMINI_API_KEY or c.GEMINI_FOR == "off" or (c.GEMINI_FOR == "ar" and not ar):
+            return False
+        return time.time() >= getattr(self, "_gemini_pause", 0)
+
+    def _gemini_fail(self, e):
+        code = getattr(e, "code", None)
+        if code == 429:
+            wait, why = 120, "free-tier limit reached"
+        elif code in (400, 401, 403):
+            wait, why = 1800, f"key or model rejected ({code})"
+        else:
+            wait, why = 20, str(e)[:120]
+        self._gemini_pause = time.time() + wait
+        log.warning("Gemini voice unavailable: %s -> Edge voice for %ds", why, wait)
+
+    def _gemini(self, text: str, ar: bool) -> np.ndarray:
+        import base64
+        import io
+        import json
+        import urllib.request
+
+        c = self.cfg
+        style = c.GEMINI_STYLE_AR if ar else c.GEMINI_STYLE_EN
+        body = {
+            "contents": [{"role": "user", "parts": [{"text": f"{style}:\n{text}"}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": c.GEMINI_VOICE}}},
+            },
+        }
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{c.GEMINI_TTS_MODEL}:generateContent",
+            data=json.dumps(body).encode(), method="POST",
+            headers={"x-goog-api-key": c.GEMINI_API_KEY, "Content-Type": "application/json"},
+        )
+        t = time.time()
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read())
+        part = next(p for p in data["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
+        raw = base64.b64decode(part["data"])
+        if raw[:4] == b"RIFF":
+            with wave.open(io.BytesIO(raw)) as w:
+                sr, pcm = w.getframerate(), w.readframes(w.getnframes())
+        else:
+            mime = part.get("mimeType", "")
+            sr = int(mime.split("rate=")[1].split(";")[0]) if "rate=" in mime else 24000
+            pcm = raw
+        x = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768.0
+        if sr != SR:
+            from .audio import _resample
+
+            x = _resample(x, sr, SR)
+        log.info("gemini voice: %.1fs for %d chars", time.time() - t, len(text))
+        return x
 
     # ---------------------------------------------------------- edge-tts
     def _edge(self, text, voice, rate="+0%", pitch="+0Hz"):

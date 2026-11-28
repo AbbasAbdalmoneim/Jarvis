@@ -26,6 +26,13 @@ log = logging.getLogger("jarvis.tts")
 SR = 24000
 
 
+class GeminiError(Exception):
+    def __init__(self, code: int, message: str):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+
+
 class TTS:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -66,8 +73,8 @@ class TTS:
         code = getattr(e, "code", None)
         if code == 429:
             wait, why = 120, "free-tier limit reached"
-        elif code in (400, 401, 403):
-            wait, why = 1800, f"key or model rejected ({code})"
+        elif code in (400, 401, 403, 404):
+            wait, why = 600, f"rejected: {getattr(e, 'message', e)}"[:200]
         else:
             wait, why = 20, str(e)[:120]
         self._gemini_pause = time.time() + wait
@@ -88,14 +95,16 @@ class TTS:
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": c.GEMINI_VOICE}}},
             },
         }
-        req = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{c.GEMINI_TTS_MODEL}:generateContent",
-            data=json.dumps(body).encode(), method="POST",
-            headers={"x-goog-api-key": c.GEMINI_API_KEY, "Content-Type": "application/json"},
-        )
         t = time.time()
-        with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read())
+        try:
+            data = self._gemini_post(body)
+        except GeminiError as e:
+            # the model sometimes refuses a styled prompt ("tried to generate text"): retry with the bare text
+            if e.code != 400 or "key" in e.message.lower():
+                raise
+            log.info("gemini retry without style: %s", e.message[:150])
+            body["contents"][0]["parts"][0]["text"] = text
+            data = self._gemini_post(body)
         part = next(p for p in data["candidates"][0]["content"]["parts"] if "inlineData" in p)["inlineData"]
         raw = base64.b64decode(part["data"])
         if raw[:4] == b"RIFF":
@@ -112,6 +121,27 @@ class TTS:
             x = _resample(x, sr, SR)
         log.info("gemini voice: %.1fs for %d chars", time.time() - t, len(text))
         return x
+
+    def _gemini_post(self, body: dict) -> dict:
+        import json
+        import urllib.error
+        import urllib.request
+
+        c = self.cfg
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{c.GEMINI_TTS_MODEL}:generateContent",
+            data=json.dumps(body).encode(), method="POST",
+            headers={"x-goog-api-key": c.GEMINI_API_KEY.strip(), "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            try:
+                msg = json.loads(e.read().decode("utf-8", "replace"))["error"]["message"]
+            except Exception:
+                msg = str(e)
+            raise GeminiError(e.code, msg) from None
 
     # ---------------------------------------------------------- edge-tts
     def _edge(self, text, voice, rate="+0%", pitch="+0Hz"):

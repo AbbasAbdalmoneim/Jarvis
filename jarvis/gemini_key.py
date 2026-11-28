@@ -6,7 +6,6 @@ It tests the key, lets you hear a few voices, and saves your choice to .env
 """
 from __future__ import annotations
 
-import getpass
 import re
 import sys
 import webbrowser
@@ -57,7 +56,12 @@ def main():
         print("1) A page will open: sign in with Google and press 'Create API key'.")
         print("2) Copy the key and paste it here (right-click pastes in this window).\n")
         webbrowser.open("https://aistudio.google.com/apikey")
-    new = getpass.getpass("Key (hidden while typing): ").strip()
+    new = input("Paste the key here (right-click), then Enter: ").strip().strip('"').strip("'")
+    new = "".join(ch for ch in new if ch.isprintable() and not ch.isspace())
+    if new:
+        print(f"  got a key of {len(new)} characters: {new[:6]}...{new[-4:]}")
+        if len(new) < 30:
+            print("  [!] That looks too short - copy the whole key from the page (the copy icon next to it).")
     key = new or key
     if not key:
         print("No key given.")
@@ -74,9 +78,17 @@ def main():
         a = tts._gemini(text, True)
     except Exception as e:
         code = getattr(e, "code", "")
-        print(f"[X] The key did not work ({code} {e}).")
+        msg = getattr(e, "message", str(e))
+        print(f"[X] Google said: {code} {msg}")
+        low = msg.lower()
         if code == 429:
             print("    Free-tier limit reached for now - try again in a minute.")
+        elif "api key" in low or "api_key" in low:
+            print("    The key is wrong or incomplete - copy it again with the copy icon in AI Studio.")
+        elif code == 404 or "not found" in low:
+            print(f"    The voice model '{cfg.GEMINI_TTS_MODEL}' is not available for this key.")
+        elif "location" in low or "region" in low or "country" in low:
+            print("    Google does not offer this in your country without a paid/billing project.")
         return 1
     print("[OK] Key works.\n")
     print("Listen to the voices (Enter = next, a number = pick it, q = keep Charon):")

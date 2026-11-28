@@ -20,6 +20,18 @@
   `Follows the default audio device`
 - وضع الألعاب: أول ما تفتح لعبة، جارفيس بيفضّي كرت الشاشة عشان الفريمات ما تقع، وما بيطلع أنيميشن ولا أصوات فوق اللعبة (بس صوته لمن يرد)
   `Game mode`
+- ذاكرة دائمة: تقول ليهو "اتذكر إنو امتحاني يوم ١٥"، وبعد أسبوع لو سألتو بيعرف
+  `Long-term memory`
+- روتينات: جملة واحدة تعمل كذا حاجة، زي "وضع اللعب" أو "وضع الشغل"، وممكن تعمل روتين جديد بصوتك
+  `Routines`
+- الديسكورد جوه اللعبة: يقفل المايك أو يطرشك أو يطلعك من الروم
+  `Discord control`
+- إحصائياتك في فالو: الرانك وآخر ماتش
+  `VALORANT stats`
+- يحفظ آخر لقطة من اللعب
+  `Clip (NVIDIA Instant Replay)`
+- يفتح مشروعك في VS Code ويشغّل السيرفرات
+  `Project launcher`
 - بيفتح ويقفل البرامج
   `open_app / close_app`
 - بيتحكم في الصوت والأغاني (تشغيل، إيقاف، الجاية، السابقة)
@@ -119,8 +131,35 @@ run.bat
 جارفيس شوف الشاشة دي وقول لي الغلط وين
 جارفيس اقفل ديسكورد
 جارفيس اقفل الجهاز
+جارفيس اتذكر إنو امتحان قواعد البيانات يوم ١٥ ديسمبر
+جارفيس امتحاني متين؟
+جارفيس وضع اللعب
+جارفيس اعمل روتين اسمو السهر: افتح سبوتيفاي ونزّل الصوت لتلاتين
+جارفيس اقفل المايك في الديسكورد
+جارفيس رانكي كم؟
+جارفيس كيف كانت آخر ماتش؟
+جارفيس سجّل دي
+جارفيس شغّل مشروع الشات
 خلاص شكراً
 ```
+
+الروتينات الجاهزة:
+- وضع اللعب: يفتح ديسكورد وفالو
+  `gaming`
+- وضع الشغل: يفتح VS Code وكروم وسبوتيفاي
+  `work`
+- وضع المذاكرة: يقفل ديسكورد ويشغّل موسيقى مذاكرة
+  `study`
+- تصبح على خير: يوقف الموسيقى وينزّل الصوت
+  `goodnight`
+
+ملاحظات:
+- إحصائيات فالو بتشتغل لمن برنامج رايوت أو فالو يكون فاتح.
+  `Riot Client must be running`
+- اللقطة محتاجة تفعّل Instant Replay في برنامج NVIDIA مرة واحدة (اضغط Alt+Z، بعدها Instant Replay، بعدها شغّلو).
+  `NVIDIA Instant Replay`
+- الذاكرة والروتينات محفوظة في مجلد data جوه مجلد جارفيس، وما بترفع على GitHub.
+  `data/`
 
 أمثلة بالإنجليزي:
 ```
@@ -210,6 +249,21 @@ add_to_startup.bat
 - البحث في النت (بيكلف زيادة شوية، وقّفه لو ما محتاجه)
   ```
   JARVIS_WEB_SEARCH=false
+  ```
+
+- اختصارات الديسكورد (لو غيّرتها في الديسكورد). عشان "اطلعني من الروم" يشتغل، أضف اختصار لـ Disconnect في الديسكورد وكتبو هنا
+  ```
+  JARVIS_DISCORD_MUTE_KEY=ctrl+shift+m
+  JARVIS_DISCORD_DEAFEN_KEY=ctrl+shift+d
+  JARVIS_DISCORD_DISCONNECT_KEY=ctrl+shift+f9
+  ```
+- اللقطات: NVIDIA أو Xbox Game Bar
+  ```
+  JARVIS_CLIP_APP=nvidia
+  ```
+- مجلدات زيادة فيها مشاريعك (لو جارفيس ما لقاها براه)
+  ```
+  JARVIS_PROJECT_DIRS=D:\Code;E:\Work
   ```
 
 بعد أي تعديل واحفظ الملف، جارفيس بيعيد تشغيل نفسه براه في ثواني.
@@ -318,13 +372,17 @@ jarvis/
   hotkey.py          اختصار الكيبورد
   voices.py          اختيار الصوت العربي
   games.py           كشف الألعاب (وضع الألعاب)
+  memory.py          الذاكرة الدائمة
+  projects.py        كشف المشاريع وتشغيلها
+  valorant.py        إحصائيات فالو
+  keys.py            إرسال اختصارات الكيبورد (ديسكورد واللقطات)
 ```
 
 ---
 
 ## English (quick start)
 
-A Jarvis-style voice assistant for Windows: say **"Jarvis"** (or double-clap, or press `Ctrl+Alt+J`), an Iron-Man HUD animates on screen, and it answers in Sudanese Arabic or English using Claude, while controlling your PC (apps, volume, media, weather, web search, timers, screenshots, reading your screen).
+A Jarvis-style voice assistant for Windows: say **"Jarvis"** (or double-clap, or press `Ctrl+Alt+J`), an Iron-Man HUD animates on screen, and it answers in Sudanese Arabic or English using Claude, while controlling your PC (apps, volume, media, weather, web search, timers, screenshots, reading your screen, long-term memory, routines, Discord mute/deafen, VALORANT rank and match stats, NVIDIA Instant Replay clips, and launching your code projects).
 
 1. Install **Python 3.12** (tick *Add python.exe to PATH*).
 2. Download this repo (**Code → Download ZIP**) and extract it somewhere permanent.

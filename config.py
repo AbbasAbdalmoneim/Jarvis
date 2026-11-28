@@ -99,5 +99,16 @@ GAME_HUD = _bool("JARVIS_GAME_HUD", False)  # show the animation over games?
 GAME_SOUNDS = _bool("JARVIS_GAME_SOUNDS", False)  # play the beeps/whooshes over games? (his voice still talks)
 FOLLOW_DEFAULT_DEVICES = _bool("JARVIS_FOLLOW_DEVICES", True)  # switch with Windows' sound output/mic
 
+# Discord keybinds (Discord > Settings > Keybinds). Ctrl+Shift+M / Ctrl+Shift+D are Discord's defaults.
+DISCORD_MUTE_KEY = _env("JARVIS_DISCORD_MUTE_KEY", "ctrl+shift+m")
+DISCORD_DEAFEN_KEY = _env("JARVIS_DISCORD_DEAFEN_KEY", "ctrl+shift+d")
+DISCORD_DISCONNECT_KEY = _env("JARVIS_DISCORD_DISCONNECT_KEY", "")  # add one in Discord, then put it here
+# Clips: "nvidia" (Instant Replay, Alt+F10 / Alt+F9) or "gamebar" (Win+Alt+G / Win+Alt+R)
+CLIP_APP = _env("JARVIS_CLIP_APP", "nvidia").lower()
+CLIP_SAVE_KEY = _env("JARVIS_CLIP_SAVE_KEY", "win+alt+g" if CLIP_APP == "gamebar" else "alt+f10")
+CLIP_RECORD_KEY = _env("JARVIS_CLIP_RECORD_KEY", "win+alt+r" if CLIP_APP == "gamebar" else "alt+f9")
+PROJECT_DIRS = [d.strip() for d in _env("JARVIS_PROJECT_DIRS", "").split(";") if d.strip()]  # extra folders with code
+
+DATA_DIR = BASE_DIR / "data"  # memory, routines, saved projects (kept out of git)
 LOG_DIR = BASE_DIR / "logs"
 SCREENSHOT_DIR = Path.home() / "Pictures" / "Jarvis"

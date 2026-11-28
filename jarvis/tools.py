@@ -169,6 +169,93 @@ TOOL_SCHEMAS = [
         },
     },
     {
+        "name": "memory",
+        "description": "Long-term memory that survives restarts. save: ONLY when he explicitly asks you to remember/note something "
+        "(اتذكر، احفظ، سجّل، remember) - write the fact as a short sentence in his language, with dates as real dates. "
+        "search: look something up he told you before (or 'list' recent ones). delete: forget the best match (text='all' wipes everything, ask first).",
+        "input_schema": {
+            "type": "object",
+            "properties": {"action": {"type": "string", "enum": ["save", "search", "list", "delete"]}, "text": {"type": "string"}},
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "routine",
+        "description": "Routines = one phrase that runs several actions (e.g. 'gaming mode', 'work mode', 'وضع المذاكرة'). "
+        "run: run one by name (translate the spoken name; unsure -> list first). list: show routines and steps. "
+        "save: create/replace a routine from steps he describes. delete: remove one. "
+        "Step 'do' types: app/close (target = app name), url/google/youtube/spotify (target = query), folder, project (target = project name), "
+        "volume (target = 0-100), media (target = play_pause|next|previous|stop), discord (target = mute|deafen|disconnect), wait (target = seconds).",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["run", "list", "save", "delete"]},
+                "name": {"type": "string"},
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "do": {"type": "string", "enum": ["app", "close", "url", "google", "youtube", "spotify", "folder", "project",
+                                                              "volume", "media", "discord", "wait"]},
+                            "target": {"type": "string"},
+                        },
+                        "required": ["do", "target"],
+                    },
+                },
+            },
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "discord",
+        "description": "Control Discord with its keybinds - works while he is in a game. mute = toggle his mic, deafen = toggle deafen, "
+        "disconnect = leave the voice channel, open = open the Discord app. Mute/deafen are toggles: say 'done' rather than guessing the new state.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"action": {"type": "string", "enum": ["mute", "deafen", "disconnect", "open"]}},
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "valorant_stats",
+        "description": "His own VALORANT stats from the Riot Client (needs Riot Client/VALORANT open). "
+        "rank = current competitive rank, RR and recent RR changes; last_match = map, result, score, agent, K/D/A, ACS, ADR, headshot %; "
+        "recent = summary of the last few matches (count 2-5). Speak only the highlights, numbers said naturally.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"what": {"type": "string", "enum": ["rank", "last_match", "recent"]}, "count": {"type": "integer", "minimum": 1, "maximum": 5}},
+            "required": ["what"],
+        },
+    },
+    {
+        "name": "clip",
+        "description": "Game clips (سجّل دي / clip that / لقطة). save = save the last moments of gameplay (Instant Replay); "
+        "record = start or stop a full recording (toggle); open_folder = open where clips are saved.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"action": {"type": "string", "enum": ["save", "record", "open_folder"]}},
+            "required": ["action"],
+        },
+    },
+    {
+        "name": "project",
+        "description": "His code projects. run = open it in VS Code AND start its dev servers in a terminal (شغّل مشروع X); "
+        "open = VS Code only; list = list the projects found on the PC; save = remember a project's folder (path), start commands "
+        "(e.g. ['npm run dev'] or [{'dir':'server','cmd':'npm run dev'}]) or aliases. Names are fuzzy (e.g. 'chat' finds 'mern-chat-app').",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["run", "open", "list", "save"]},
+                "name": {"type": "string"},
+                "path": {"type": "string"},
+                "commands": {"type": "array", "items": {}},
+                "aliases": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["action"],
+        },
+    },
+    {
         "name": "standby",
         "description": "Call this when the user ends the conversation (bye, thanks that's all, خلاص شكراً, مع السلامة) so Jarvis stops listening for follow-ups.",
         "input_schema": {"type": "object", "properties": {}},
@@ -190,6 +277,13 @@ class ToolBox:
         self._apps = None
         self._apps_lock = threading.Lock()
         self._timers: list[dict] = []
+        from .memory import Memory
+        from .projects import Projects
+        from .valorant import Valorant
+
+        self.memory = Memory(cfg.DATA_DIR / "memory.json")
+        self.projects = Projects(cfg.DATA_DIR / "projects.json", cfg.PROJECT_DIRS)
+        self.valorant = Valorant()
         if IS_WIN:
             threading.Thread(target=self._load_apps, daemon=True).start()
 
@@ -653,6 +747,194 @@ class ToolBox:
         flag = "/s" if action == "shutdown" else "/r"
         subprocess.run(["shutdown", flag, "/t", "20"], creationflags=NO_WINDOW)
         return _ok(action=action, in_seconds=20, note="the user can say 'cancel' to abort")
+
+    # --------------------------------------------------------- memory
+    def t_memory(self, action: str, text: str | None = None):
+        if action == "save":
+            if not text:
+                return _err("text is required")
+            item = self.memory.add(text)
+            return _ok(saved=item["text"])
+        if action == "delete":
+            if not text:
+                return _err("say what to forget")
+            gone = self.memory.delete(text)
+            return _ok(forgot=[g["text"] for g in gone]) if gone else _err("nothing matching found")
+        items = self.memory.search(text if action == "search" else None, limit=15 if action == "search" else 20)
+        return _ok(memories=[f"{i['added'][:10]}: {i['text']}" for i in items], total=len(self.memory.items))
+
+    # -------------------------------------------------------- routines
+    DEFAULT_ROUTINES = {
+        "gaming": [{"do": "app", "target": "Discord"}, {"do": "app", "target": "VALORANT"}],
+        "work": [{"do": "app", "target": "Visual Studio Code"}, {"do": "app", "target": "Chrome"}, {"do": "app", "target": "Spotify"}],
+        "study": [{"do": "close", "target": "Discord"}, {"do": "youtube", "target": "lofi study music"}],
+        "goodnight": [{"do": "media", "target": "stop"}, {"do": "volume", "target": "20"}],
+    }
+
+    def _routines(self) -> dict:
+        path = self.cfg.DATA_DIR / "routines.json"
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            saved = {}
+        out = dict(self.DEFAULT_ROUTINES)
+        for k, v in saved.items():
+            if v is None:
+                out.pop(k, None)
+            else:
+                out[k] = v
+        return out
+
+    def _save_routines(self, changes: dict):
+        path = self.cfg.DATA_DIR / "routines.json"
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            saved = {}
+        saved.update(changes)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    @staticmethod
+    def _rkey(name: str) -> str:
+        key = re.sub(r"\s+", " ", (name or "").strip().lower())
+        for w in (" mode", " routine", "وضع ", "روتين "):
+            key = key.replace(w, "")
+        return key.strip()
+
+    def _find_routine(self, name: str):
+        rs = self._routines()
+        k = self._rkey(name)
+        if k in rs:
+            return k, rs
+        close = difflib.get_close_matches(k, list(rs), n=1, cutoff=0.6)
+        return (close[0] if close else None), rs
+
+    def _step(self, do: str, target: str):
+        t = (target or "").strip()
+        if do == "app":
+            return self.t_open_app(t)
+        if do == "close":
+            return self.t_close_app(t)
+        if do in ("url", "google", "youtube", "spotify"):
+            return self.t_browse(do, t)
+        if do == "folder":
+            return self.t_open_folder(t)
+        if do == "project":
+            return json.dumps(self.projects.run(t), ensure_ascii=False)
+        if do == "volume":
+            return self.t_volume("set", max(0, min(100, int(float(t)))))
+        if do == "media":
+            return self.t_media(t if t in ("play_pause", "next", "previous", "stop") else "play_pause")
+        if do == "discord":
+            return self.t_discord(t)
+        if do == "wait":
+            time.sleep(max(0.0, min(30.0, float(t or 1))))
+            return _ok()
+        return _err(f"unknown step {do}")
+
+    def t_routine(self, action: str, name: str | None = None, steps: list | None = None):
+        if action == "list":
+            return _ok(routines={k: [f"{st['do']}: {st['target']}" for st in v] for k, v in self._routines().items()})
+        if not name:
+            return _err("name is required")
+        if action == "save":
+            if not steps:
+                return _err("steps are required")
+            clean = [{"do": str(st.get("do")), "target": str(st.get("target", ""))} for st in steps if isinstance(st, dict) and st.get("do")]
+            key = self._rkey(name)
+            self._save_routines({key: clean})
+            return _ok(saved=key, steps=len(clean))
+        key, rs = self._find_routine(name)
+        if key is None:
+            return _err("routine not found", available=list(rs))
+        if action == "delete":
+            self._save_routines({key: None})
+            return _ok(deleted=key)
+        results = []
+        for st in rs[key]:
+            try:
+                r = json.loads(self._step(st["do"], st.get("target", "")))
+                ok = r.get("ok", True)
+            except Exception as e:
+                ok, r = False, {"error": str(e)[:100]}
+            results.append(f"{st['do']} {st.get('target', '')}: {'ok' if ok else r.get('error', 'failed')}")
+            if st["do"] in ("app", "project", "url", "youtube", "google", "spotify"):
+                time.sleep(0.8)
+        log.info("Routine %s: %s", key, results)
+        return _ok(routine=key, results=results)
+
+    # --------------------------------------------------------- discord
+    def t_discord(self, action: str):
+        from . import keys
+
+        if action == "open":
+            return self.t_open_app("Discord")
+        combo = {"mute": self.cfg.DISCORD_MUTE_KEY, "deafen": self.cfg.DISCORD_DEAFEN_KEY,
+                 "disconnect": self.cfg.DISCORD_DISCONNECT_KEY}.get(action)
+        if not combo:
+            return _err("no Discord keybind set for this. In Discord: Settings > Keybinds > add 'Disconnect from voice', "
+                        "then put it in .env as JARVIS_DISCORD_DISCONNECT_KEY")
+        if IS_WIN and not any(p.lower().startswith("discord") for p in self._process_names()):
+            return _err("Discord is not running")
+        keys.send(combo)
+        return _ok(sent=combo, action=action, note="toggle")
+
+    @staticmethod
+    def _process_names() -> set:
+        try:
+            import psutil
+
+            return {p.info["name"] or "" for p in psutil.process_iter(["name"])}
+        except Exception:
+            return set()
+
+    # -------------------------------------------------------- valorant
+    def t_valorant_stats(self, what: str, count: int | None = None):
+        from .valorant import ValorantError
+
+        try:
+            if what == "rank":
+                return _ok(**self.valorant.rank())
+            n = 1 if what == "last_match" else (count or 3)
+            return _ok(**self.valorant.recent_matches(n))
+        except ValorantError as e:
+            msg = str(e)
+            hint = {"riot_client_not_running": "Riot Client / VALORANT is not open - open it and ask again",
+                    "not_signed_in": "not signed in to Riot",
+                    "region_unknown_open_valorant_once": "open VALORANT once so the region is known"}.get(msg, msg)
+            return _err(hint)
+
+    # ------------------------------------------------------------ clips
+    def _clips_dir(self) -> Path:
+        vids = Path.home() / "Videos"
+        return vids / "Captures" if self.cfg.CLIP_APP == "gamebar" and (vids / "Captures").is_dir() else vids
+
+    def t_clip(self, action: str):
+        from . import keys
+
+        if action == "open_folder":
+            d = self._clips_dir()
+            subprocess.Popen(["explorer.exe", str(d)], creationflags=NO_WINDOW)
+            return _ok(opened=str(d))
+        combo = self.cfg.CLIP_SAVE_KEY if action == "save" else self.cfg.CLIP_RECORD_KEY
+        keys.send(combo)
+        app = "NVIDIA Instant Replay" if self.cfg.CLIP_APP == "nvidia" else "Xbox Game Bar"
+        note = ("If nothing was saved, Instant Replay must be turned on in the NVIDIA app (Alt+Z > Instant Replay)."
+                if self.cfg.CLIP_APP == "nvidia" else "Game Bar background recording must be on.")
+        return _ok(sent=combo, via=app, note=note)
+
+    # -------------------------------------------------------- projects
+    def t_project(self, action: str, name: str | None = None, path: str | None = None,
+                  commands: list | None = None, aliases: list | None = None):
+        if action == "list":
+            ps = self.projects.all(refresh=True)
+            return _ok(projects=sorted(ps)[:60], count=len(ps))
+        if not name:
+            return _err("name is required")
+        if action == "save":
+            return json.dumps(self.projects.save(name, path, commands, aliases), ensure_ascii=False)
+        return json.dumps(self.projects.run(name, editor=True, start=(action == "run")), ensure_ascii=False)
 
     def t_standby(self):
         self.standby_requested = True

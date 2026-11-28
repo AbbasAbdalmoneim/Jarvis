@@ -94,6 +94,7 @@ class ProBrain:
         system = (
             SYSTEM_PROMPT.format(name=self.cfg.USER_NAME, city=self.cfg.DEFAULT_CITY)
             + "\n\nEach message starts with the local date and time in square brackets."
+            + self.tools.memory.prompt_block()
         )
         kw = dict(
             system_prompt=system,

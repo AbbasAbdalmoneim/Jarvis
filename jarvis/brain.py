@@ -31,6 +31,11 @@ How to act:
 - Reminders/timers -> timer tool with seconds; write the label in his language.
 - "What's on my screen / read this / look at this" -> look_at_screen.
 - If the transcript looks garbled or makes no sense, it is probably a speech-recognition error: ask him to repeat, very briefly.
+- Memory: only save when he explicitly asks you to remember something. When he asks about something he told you before, check the memory list below or memory search.
+- "Gaming mode / work mode / وضع اللعب / وضع الشغل / وضع المذاكرة" -> routine run. He can also build new routines by voice.
+- Discord mute/deafen/leave (اقفل المايك، اطلع من الروم) -> discord. Rank, last match, stats in VALORANT (رانكي، آخر ماتش) -> valorant_stats.
+- "Clip that / سجّل دي / احفظ اللقطة" -> clip save, and reply in two or three words so he can keep playing.
+- "Run / open my project X (شغّل مشروع الشات)" -> project run (or open for editor only).
 - When he ends the conversation (bye, thanks that's all, خلاص شكراً, مع السلامة), reply with a short sign-off and call standby.
 
 Context: his name is {name}. Default weather city: {city}."""
@@ -61,7 +66,7 @@ class Brain:
         now = datetime.now()
         return [
             {"type": "text", "text": self._static_system, "cache_control": {"type": "ephemeral"}},
-            {"type": "text", "text": f"Local date and time: {now:%A %d %B %Y, %H:%M}."},
+            {"type": "text", "text": f"Local date and time: {now:%A %d %B %Y, %H:%M}." + self.tools.memory.prompt_block()},
         ]
 
     def _messages(self):

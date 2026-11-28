@@ -232,6 +232,13 @@ def main():
     args = ap.parse_args()
     os.chdir(cfg.BASE_DIR)
     setup_logging(args.debug)
+    try:  # games get the CPU first; Jarvis takes what's left
+        import psutil
+
+        if sys.platform == "win32":
+            psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+    except Exception:
+        pass
     log = logging.getLogger("jarvis")
 
     app = QApplication(sys.argv)
@@ -286,6 +293,7 @@ def main():
     bridge.reply_text.connect(overlay.set_reply_text)
     bridge.status.connect(overlay.set_status)
     bridge.capture_hidden.connect(overlay.set_capture_hidden)
+    bridge.hud_enabled.connect(overlay.set_enabled)
 
     # tray icon + menu
     tray = QSystemTrayIcon(tray_icon(), app)

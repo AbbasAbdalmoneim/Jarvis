@@ -619,8 +619,20 @@ class HudOverlay(QWidget):
         self.move(x, y)
 
     # ------------------------------------------------------------- slots
+    @Slot(bool)
+    def set_enabled(self, on: bool):
+        """Off while a game is in front: no window on top of the game at all."""
+        self._enabled = on
+        if not on:
+            self.r.set_state("idle")
+            self.r.appear = 0.0
+            self._timer.stop()
+            self.hide()
+
     @Slot(str)
     def set_state(self, state: str):
+        if not getattr(self, "_enabled", True):
+            return
         self.r.set_state(state)
         if state != "idle" and not self.isVisible():
             self._place()

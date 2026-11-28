@@ -48,6 +48,7 @@ class Bridge(QObject):
     reply_text = Signal(str)
     status = Signal(str)
     capture_hidden = Signal(bool)
+    hud_enabled = Signal(bool)
     notify = Signal(str, str)
 
 
@@ -84,6 +85,7 @@ class Assistant(threading.Thread):
         self.announcements: queue.Queue[str] = queue.Queue()
         self._stop_reply = False
         self.lang = "ar"
+        self.in_game = None
 
     # --------------------------------------------------- public (any thread)
     def mic_level(self) -> float:
@@ -124,6 +126,8 @@ class Assistant(threading.Thread):
         self.bridge.capture_hidden.emit(hidden)
 
     def _sfx(self, samples):
+        if self.in_game and not self.cfg.GAME_SOUNDS:
+            return
         if self.cfg.SOUND_FX:
             self.player.enqueue(samples)
 
@@ -160,6 +164,10 @@ class Assistant(threading.Thread):
                     self.bridge.notify.emit("J.A.R.V.I.S", "Couldn't connect to Claude. Run login.bat, then restart Jarvis.")
             self.recorder.calibrate()
             threading.Thread(target=self._prepare_acks, daemon=True).start()
+            if self.cfg.GAME_MODE:
+                from .games import GameWatcher
+
+                GameWatcher(self._on_game).start()
             if self.cfg.FOLLOW_DEFAULT_DEVICES and not self.cfg.MIC_DEVICE and not self.cfg.OUTPUT_DEVICE:
                 try:
                     DefaultDeviceWatcher(self.player.reopen, self.mic.reopen).start()
@@ -184,6 +192,14 @@ class Assistant(threading.Thread):
         self._say_now(f"{part} يا {self.cfg.USER_NAME}. جارفيس جاهز، ناديني متين ما دايرني.")
         time.sleep(0.4)
         self._deactivate()
+
+    def _on_game(self, game):
+        self.in_game = game
+        log.info("Game in front: %s", game) if game else log.info("No game in front")
+        if not self.cfg.GAME_HUD:
+            self.bridge.hud_enabled.emit(game is None)
+        if self.stt:
+            threading.Thread(target=self.stt.set_game_mode, args=(game is not None,), daemon=True).start()
 
     def _prepare_acks(self):
         clips = []

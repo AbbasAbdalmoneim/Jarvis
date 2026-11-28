@@ -93,7 +93,10 @@ SOUND_FX = _bool("JARVIS_SOUND_FX", True)
 CLAP_WAKE = _bool("JARVIS_CLAP", True)  # clap twice to call him
 CLAP_MODE = _env("JARVIS_CLAP_MODE", "double")  # double | single
 CLAP_SENSITIVITY = _float("JARVIS_CLAP_SENSITIVITY", 1.0)  # higher = quieter claps work
-CLAP_DEBUG = _bool("JARVIS_CLAP_DEBUG", True)  # write clap measurements to logs/jarvis.log
+CLAP_DEBUG = _bool("JARVIS_CLAP_DEBUG", False)  # write clap measurements to logs/jarvis.log
+GAME_MODE = _bool("JARVIS_GAME_MODE", True)  # step aside when a game is in front (frees the GPU)
+GAME_HUD = _bool("JARVIS_GAME_HUD", False)  # show the animation over games?
+GAME_SOUNDS = _bool("JARVIS_GAME_SOUNDS", False)  # play the beeps/whooshes over games? (his voice still talks)
 FOLLOW_DEFAULT_DEVICES = _bool("JARVIS_FOLLOW_DEVICES", True)  # switch with Windows' sound output/mic
 
 LOG_DIR = BASE_DIR / "logs"

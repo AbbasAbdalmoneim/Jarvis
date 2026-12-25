@@ -147,7 +147,7 @@ else:
 print("\n" + "=" * 56)
 if problems:
     print("Some checks need attention:", ", ".join(problems))
-    print("See README.md -> 'مشاكل وحلول' (troubleshooting).")
+    print("See README.md -> Troubleshooting.")
 else:
     print("Everything looks good." + ("" if os.environ.get("JARVIS_SETUP") else " Start Jarvis with run.bat and say: Jarvis!"))
 print("=" * 56)

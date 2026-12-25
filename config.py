@@ -103,6 +103,8 @@ CLAP_MODE = _env("JARVIS_CLAP_MODE", "double")  # double | single
 CLAP_SENSITIVITY = _float("JARVIS_CLAP_SENSITIVITY", 1.0)  # higher = quieter claps work
 CLAP_DEBUG = _bool("JARVIS_CLAP_DEBUG", False)  # write clap measurements to logs/jarvis.log
 GAME_MODE = _bool("JARVIS_GAME_MODE", True)  # step aside when a game is in front (frees the GPU)
+# in a game: "hotkey" = only the hotkey calls him (costs no frames) | "voice" = keep listening for "Jarvis" (costs CPU)
+GAME_WAKE = _env("JARVIS_GAME_WAKE", "hotkey").lower()
 GAME_HUD = _bool("JARVIS_GAME_HUD", False)  # show the animation over games?
 GAME_SOUNDS = _bool("JARVIS_GAME_SOUNDS", False)  # play the beeps/whooshes over games? (his voice still talks)
 FOLLOW_DEFAULT_DEVICES = _bool("JARVIS_FOLLOW_DEVICES", True)  # switch with Windows' sound output/mic

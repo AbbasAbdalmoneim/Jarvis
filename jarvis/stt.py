@@ -83,6 +83,8 @@ class STT:
     # ------------------------------------------------------------- wake
     def check_wake(self, audio: np.ndarray) -> tuple[bool, str]:
         """Cheap check: does this clip contain the word 'Jarvis'?"""
+        if self.wake is None:  # WAKE_MODEL=same while a game has the GPU
+            self.prepare()
         texts = []
         for lang in ("en", "ar"):
             segs, _ = self.wake.transcribe(
@@ -102,10 +104,24 @@ class STT:
                 break  # nothing intelligible at all, skip the Arabic pass
         return False, " | ".join(texts)
 
-    # ------------------------------------------------------------ command
     # ------------------------------------------------------------- games
+    def _set_main(self, model):
+        if self.cfg.WAKE_MODEL == "same":
+            self.wake = model
+        self.model = model
+
+    def prepare(self):
+        """Load the in-game CPU model if it isn't there yet (called when you press the hotkey)."""
+        with self.lock:
+            if self.model is None:
+                t = time.time()
+                # 2 threads: a command may take a moment longer, but the game keeps its cores
+                self._cpu_model = self._WM(self.cfg.WHISPER_MODEL_CPU, device="cpu", compute_type="int8", cpu_threads=2)
+                self._set_main(self._cpu_model)
+                log.info("Game mode: CPU speech model ready (%.1fs)", time.time() - t)
+
     def set_game_mode(self, on: bool):
-        """In a game: free the graphics card (VRAM + GPU time) and understand commands on the CPU."""
+        """In a game: free the graphics card and load nothing until a command is actually given."""
         import gc
 
         with self.lock:
@@ -113,20 +129,26 @@ class STT:
                 return
             self.game_mode = on
             if on and self.device == "cuda":
-                if self._cpu_model is None:
-                    self._cpu_model = self._WM(self.cfg.WHISPER_MODEL_CPU, device="cpu", compute_type="int8", cpu_threads=4)
-                self.model = self._cpu_model
-                self._gpu_model = None
+                old, self._gpu_model = self._gpu_model, None
+                self._set_main(None)
+                try:
+                    old.model.unload_model()  # hand the VRAM back now, don't wait for the garbage collector
+                except Exception as e:
+                    log.debug("unload_model: %s", e)
+                del old
                 gc.collect()
                 log.info("Game mode: speech model moved off the GPU")
             elif not on and self.device == "cuda":
                 self._gpu_model = self._WM(self.cfg.WHISPER_MODEL, device="cuda", compute_type="int8_float16")
-                self.model = self._gpu_model
+                self._set_main(self._gpu_model)
+                self._cpu_model = None  # give the RAM back
+                gc.collect()
                 log.info("Game over: speech model back on the GPU")
 
     def transcribe(self, audio: np.ndarray, skip_sec: float = 0.0) -> tuple[str, str]:
         """Return (text, lang) where lang is 'ar' or 'en'."""
         with self.lock:
+            self.prepare()
             return self._transcribe(audio, skip_sec)
 
     def _transcribe(self, audio, skip_sec):

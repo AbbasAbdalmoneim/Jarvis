@@ -1,409 +1,282 @@
-# J.A.R.V.I.S — مساعدك الصوتي على الويندوز
+# J.A.R.V.I.S — a voice assistant for Windows
 
 <p align="center"><img src="docs/hud_preview.gif" width="560" alt="Jarvis HUD"></p>
 
-بتناديه بكلمة واحدة، بيطلع ليك أنيميشن على الشاشة زي حق أفلام آيرون مان، وبيسمع كلامك بالسوداني أو الإنجليزي، وبيفهمه بمخ ذكاء اصطناعي، وبيرد عليك بصوت، وبينفذ الأوامر في الجهاز.
+Say one word and an Iron Man style HUD animates on your screen. Jarvis listens in Sudanese Arabic or English, understands you with Claude, answers out loud, and carries out the command on your PC.
 
 ---
 
-## ١. البيعمله جارفيس
+## 1. What Jarvis can do
 
-- بتقول ليهو "جارفيس" وبيصحى
-  `Wake word: "Jarvis"`
-- أو بتصفّق مرتين ورا بعض 👏👏
-  `Double clap`
-- أو بتضغط اختصار الكيبورد
-  `Ctrl + Alt + J`
-- لمن تناديه بيرد عليك بصوت جارفيس الإنجليزي
-  `"Yes, sir?"`
-- لمن تغيّر السماعة أو المايك في الويندوز، جارفيس بيتحوّل معاك براه
-  `Follows the default audio device`
-- وضع الألعاب: أول ما تفتح لعبة، جارفيس بيفضّي كرت الشاشة عشان الفريمات ما تقع، وما بيطلع أنيميشن ولا أصوات فوق اللعبة (بس صوته لمن يرد)
-  `Game mode`
-- ذاكرة دائمة: تقول ليهو "اتذكر إنو امتحاني يوم ١٥"، وبعد أسبوع لو سألتو بيعرف
-  `Long-term memory`
-- روتينات: جملة واحدة تعمل كذا حاجة، زي "وضع اللعب" أو "وضع الشغل"، وممكن تعمل روتين جديد بصوتك
-  `Routines`
-- الديسكورد جوه اللعبة: يقفل المايك أو يطرشك أو يطلعك من الروم
-  `Discord control`
-- إحصائياتك في فالو: الرانك وآخر ماتش
-  `VALORANT stats`
-- يحفظ آخر لقطة من اللعب
-  `Clip (NVIDIA Instant Replay)`
-- يفتح مشروعك في VS Code ويشغّل السيرفرات
-  `Project launcher`
-- بيفتح ويقفل البرامج
-  `open_app / close_app`
-- بيتحكم في الصوت والأغاني (تشغيل، إيقاف، الجاية، السابقة)
-  `volume / media`
-- بيتحكم في إضاءة شاشة اللابتوب
-  `brightness`
-- بيقول ليك حالة الجهاز: البطارية، المعالج، الرام، حرارة كرت الشاشة
-  `system_status`
-- الطقس في أي مدينة
-  `weather`
-- بيبحث في جوجل، بيشغّل فيديو في يوتيوب، بيبحث في سبوتيفاي
-  `browse`
-- بيجيب أخبار ومعلومات حديثة من النت
-  `web_search`
-- منبّه وتذكيرات ("ذكرني بعد ربع ساعة")
-  `timer`
-- بيشوف شاشتك ويشرح ليك الفيها (مثلاً رسالة خطأ)
-  `look_at_screen`
-- لقطة شاشة، فتح المجلدات، قفل الجهاز، إطفاء وإعادة تشغيل (بعد ما يتأكد منك)
-  `screenshot / open_folder / power`
+**Calling him**
+- Say "Jarvis"
+- Clap twice 👏👏
+- Press `Ctrl + Alt + J`
+
+He answers "Yes, sir?" and waits for your command.
+
+**Gaming**
+- **Game mode**: when a game starts, Jarvis frees the graphics card, stops listening for his name, and shows no animation or sound effects over the game. Press the hotkey to talk to him.
+- **Discord control**: mute, deafen, or leave the voice channel
+- **VALORANT stats**: your rank and your last match
+- **Clips**: saves the last moments with NVIDIA Instant Replay
+
+**Your PC**
+- Opens and closes apps, and opens folders
+- Controls volume, music (play, pause, next, previous) and laptop screen brightness
+- Reports battery, CPU, RAM and GPU temperature
+- Takes screenshots, or looks at your screen and explains what is on it, such as an error message
+- Locks, shuts down or restarts the PC, after checking with you
+- Follows Windows when you switch speakers, headset or microphone
+
+**Everyday help**
+- Weather in any city
+- Google, YouTube and Spotify searches, plus fresh news and facts from the web
+- Timers and reminders
+- **Long-term memory**: tell him "remember my exam is on the 15th" and ask him about it next week
+- **Routines**: one sentence that does several things. You can create new ones by voice.
+- **Project launcher**: opens your project in VS Code and starts its servers
 
 ---
 
-## ٢. المتطلبات
+## 2. Requirements
 
-- ويندوز ١٠ أو ١١
-  `Windows 10 / 11`
-- بايثون نسخة ٣.١٢ (مفضلة)
-  `Python 3.12`
-- مايك وسماعات
-- إنترنت (للمخ وللصوت)
-- اشتراك Claude Pro (نفس اشتراكك العادي، من غير أي دفع زيادة)
-  `Claude Pro / Max`
-- كرت شاشة إنفيديا اختياري، بيخلي فهم الكلام أسرع بكتير
-  `NVIDIA GPU (optional)`
+- Windows 10 or 11
+- Python 3.12 (recommended)
+- A microphone and speakers
+- An internet connection (for Claude and the voices)
+- A Claude Pro or Max subscription, or an API key
+- Optional: an NVIDIA graphics card, which makes speech recognition much faster
 
 ---
 
-## ٣. التثبيت خطوة بخطوة
+## 3. Installation
 
-**الخطوة ١ — ثبّت بايثون**
-نزّله من الرابط ده، وأثناء التثبيت علّم على الخيار ده:
+**Step 1: Install Python**
+
+Download it from the link below and tick the checkbox during setup:
 ```
 https://www.python.org/downloads/
 ☑ Add python.exe to PATH
 ```
 
-**الخطوة ٢ — نزّل المشروع من GitHub**
-افتح صفحة المشروع، واضغط الزرار الأخضر، وبعدها نزّل الملف المضغوط:
-```
-https://github.com/AbbasAbdalmoneim/Jarvis
-Code  →  Download ZIP
-```
-أو لو عندك Git:
+**Step 2: Download the project**
+
+On the [project page](https://github.com/AbbasAbdalmoneim/Jarvis), choose **Code → Download ZIP**, or use Git:
 ```
 git clone https://github.com/AbbasAbdalmoneim/Jarvis.git
 ```
-فك الضغط في مكان ثابت، مثلاً مجلد المستندات (ما تخليه في التنزيلات عشان ما يتمسح بالغلط).
+Extract it somewhere permanent, such as Documents. Avoid Downloads, where it could be deleted by accident.
 
-**الخطوة ٣ — شغّل ملف التثبيت**
-جوه المجلد، اضغط دبل كليك على:
+**Step 3: Run the installer**
+
+Double-click:
 ```
 setup.bat
 ```
-لو الويندوز طلّع رسالة حماية زرقاء، اضغط:
-```
-More info  →  Run anyway
-```
-الملف ده بيعمل كل حاجة براه: بيثبت المكتبات، وبعدها بيفتح المتصفح عشان تسجّل دخول بحساب Claude بتاعك (نفس حساب الـ Pro)، وفي الآخر بيعمل فحص كامل (المايك، السماعات، كرت الشاشة، الصوت، والاتصال بـ Claude).
-لو داير تسجّل دخول تاني في أي وقت:
-```
-login.bat
-```
-أول مرة بينزّل نماذج فهم الكلام، فممكن ياخد شوية وقت (حوالي ١.٧ جيجا مع كرت الشاشة).
+If Windows shows a blue protection message, choose **More info → Run anyway**.
 
-**الخطوة ٤ — شغّل جارفيس**
+The installer sets up the libraries, opens your browser so you can sign in to Claude, and then checks the microphone, speakers, graphics card, voice and Claude connection. The first run also downloads the speech models (about 1.7 GB with a graphics card), so it can take a while.
+
+To sign in again at any time, run `login.bat`.
+
+**Step 4: Start Jarvis**
 ```
 run.bat
 ```
-بيظهر أيقونة صغيرة جنب الساعة تحت، وبيسلّم عليك. خلاص، ناديه.
+A small icon appears next to the clock and Jarvis greets you.
+
+To start him with Windows, run `add_to_startup.bat`. To undo that, run `remove_from_startup.bat`.
+
+### Optional: a more natural Arabic voice (Gemini)
+
+1. Run `gemini_key.bat`. It opens Google AI Studio.
+2. Sign in with a Google account and choose **Create API key**.
+3. Paste the key into the console window, listen to the voices and pick one.
+
+The free tier has a limit. When you reach it, Jarvis uses the standard voice for a few minutes and then returns to Gemini by himself.
 
 ---
 
-### صوت عربي زي البني آدم (Gemini)
+## 4. Using Jarvis
 
-الصوت العربي العادي ممكن يطلع زي الروبوت. عشان يبقى طبيعي زي صوت Gemini:
-1. شغّل الملف ده
-   ```
-   gemini_key.bat
-   ```
-2. بتفتح ليك صفحة Google AI Studio. سجّل دخول بحساب Google، واضغط Create API key
-   `Free Gemini API key`
-3. انسخ المفتاح والصقه في الشاشة السوداء، واسمع الأصوات واختار البيعجبك
+Say "Jarvis" and the command in one sentence, or say "Jarvis", wait for the animation, and then speak. After he answers he keeps listening for a few seconds, so you can continue without calling him again.
 
-الخدمة مجانية في حدود معيّنة. لو الحد خلص، جارفيس بيرجع للصوت القديم كم دقيقة وبعدها يرجع لـ Gemini براه.
-`Free tier, automatic fallback`
+You can say any of these in English or Sudanese Arabic:
+```
+Jarvis, open Chrome
+Jarvis, set the volume to 70
+Jarvis, play some music on YouTube
+Jarvis, what's the weather now?
+Jarvis, remind me in 20 minutes to take the food off the stove
+Jarvis, how much battery is left?
+Jarvis, look at my screen and tell me what's wrong
+Jarvis, remember my database exam is on December 15
+Jarvis, when is my exam?
+Jarvis, gaming mode
+Jarvis, make a routine called late night: open Spotify and set the volume to 30
+Jarvis, mute my mic on Discord
+Jarvis, what's my rank?
+Jarvis, how was my last match?
+Jarvis, clip that
+Jarvis, start the chat project
+```
+
+**Built-in routines**
+
+| Routine | What it does |
+|---|---|
+| `gaming` | Opens Discord and VALORANT |
+| `work` | Opens VS Code, Chrome and Spotify |
+| `study` | Closes Discord and plays study music |
+| `goodnight` | Stops the music and lowers the volume |
+
+**Good to know**
+- To interrupt him while he is talking, press `Ctrl + Alt + J`.
+- VALORANT stats need the Riot Client or VALORANT to be running.
+- Clips need Instant Replay turned on once: press `Alt + Z`, then **Instant Replay → Turn on**.
+- The tray icon next to the clock lets you pause the wake word, open the logs folder, or quit.
+- To see the animation on its own, run `demo.bat`.
+
+### Game mode
+
+| | Normal | In a game |
+|---|---|---|
+| How to call him | "Jarvis", double clap or hotkey | Hotkey only |
+| Speech recognition | Graphics card | CPU, loaded the first time you press the hotkey |
+| Animation and sound effects | On | Off (you still hear his voice) |
+| After an answer | Keeps listening for a few seconds | Stops listening until you press the hotkey again |
+
+The wake word is off in games because every gunshot and callout the microphone picks up would otherwise be checked for the word "Jarvis", which uses the CPU for the whole match. If you prefer to keep it, set `JARVIS_GAME_WAKE=voice`.
+
+When you alt-tab out, the wake word works again, and the graphics card stays free until you close the game.
 
 ---
 
-## ٤. طريقة الاستخدام
+## 5. Settings
 
-قول "جارفيس" وبعدها الأمر طوالي في نفس الجملة، أو قول "جارفيس" بس واستنى الأنيميشن يطلع وبعدها اتكلم.
-بعد ما يرد عليك، بيفضل سامعك كم ثانية، فممكن تكمّل الكلام من غير ما تناديه تاني.
+All settings live in the `.env` file inside the Jarvis folder. Open it with Notepad. When you save it, Jarvis restarts by himself within a few seconds.
 
-أمثلة بالسوداني:
-```
-جارفيس افتح كروم
-جارفيس علّي الصوت لسبعين
-جارفيس شغّل لي أغنية محمد وردي في يوتيوب
-جارفيس الطقس شنو هسي؟
-جارفيس ذكرني بعد عشرين دقيقة أشيل الأكل من النار
-جارفيس البطارية كم؟
-جارفيس شوف الشاشة دي وقول لي الغلط وين
-جارفيس اقفل ديسكورد
-جارفيس اقفل الجهاز
-جارفيس اتذكر إنو امتحان قواعد البيانات يوم ١٥ ديسمبر
-جارفيس امتحاني متين؟
-جارفيس وضع اللعب
-جارفيس اعمل روتين اسمو السهر: افتح سبوتيفاي ونزّل الصوت لتلاتين
-جارفيس اقفل المايك في الديسكورد
-جارفيس رانكي كم؟
-جارفيس كيف كانت آخر ماتش؟
-جارفيس سجّل دي
-جارفيس شغّل مشروع الشات
-خلاص شكراً
-```
+| Setting | What it does |
+|---|---|
+| `JARVIS_BRAIN=pro` | Uses your Claude subscription. Set it to `api` to use a pay-per-use key. |
+| `ANTHROPIC_API_KEY=` | Your key, only needed with `JARVIS_BRAIN=api` |
+| `JARVIS_MODEL=claude-haiku-5-5` | The fastest option. `claude-sonnet-5-5` is smarter and a little slower. |
+| `JARVIS_USER_NAME=Boss` | What Jarvis calls you |
+| `JARVIS_CITY=Cairo` | Your city for the weather |
+| `JARVIS_ACK=Yes, sir?\|Sir?` | What he says when called. Separate the choices with `\|`. |
+| `JARVIS_GAME_WAKE=hotkey` | In games, only the hotkey calls him. `voice` keeps the wake word on. |
+| `JARVIS_GAME_HUD=false` | Shows the animation over games when `true` |
+| `JARVIS_GAME_SOUNDS=false` | Plays sound effects over games when `true` |
+| `JARVIS_WHISPER_DEVICE=auto` | `cpu` keeps speech recognition off the graphics card at all times |
+| `JARVIS_CLAP=true` | Turns the double clap on or off |
+| `JARVIS_CLAP_SENSITIVITY=1.0` | Raise it if he misses your claps |
+| `JARVIS_MIC_SENSITIVITY=1.0` | Raise it if he doesn't hear you, lower it if noise wakes him |
+| `JARVIS_HOTKEY=ctrl+alt+j` | The keyboard shortcut |
+| `JARVIS_HUD_COLOR=#3DF5FF` | Animation color |
+| `JARVIS_HUD_SCALE=1.0` | Animation size |
+| `JARVIS_HUD_POSITION=center` | `center`, `top` or `bottom-right` |
+| `JARVIS_WEB_SEARCH=true` | Lets him search the web |
+| `JARVIS_DISCORD_MUTE_KEY=ctrl+shift+m` | Must match your Discord keybind |
+| `JARVIS_DISCORD_DEAFEN_KEY=ctrl+shift+d` | Must match your Discord keybind |
+| `JARVIS_DISCORD_DISCONNECT_KEY=` | Add a Disconnect keybind in Discord, then write it here |
+| `JARVIS_CLIP_APP=nvidia` | `nvidia` or `gamebar` |
+| `JARVIS_PROJECT_DIRS=D:\Code;E:\Work` | Extra folders that contain your projects |
 
-الروتينات الجاهزة:
-- وضع اللعب: يفتح ديسكورد وفالو
-  `gaming`
-- وضع الشغل: يفتح VS Code وكروم وسبوتيفاي
-  `work`
-- وضع المذاكرة: يقفل ديسكورد ويشغّل موسيقى مذاكرة
-  `study`
-- تصبح على خير: يوقف الموسيقى وينزّل الصوت
-  `goodnight`
-
-ملاحظات:
-- إحصائيات فالو بتشتغل لمن برنامج رايوت أو فالو يكون فاتح.
-  `Riot Client must be running`
-- اللقطة محتاجة تفعّل Instant Replay في برنامج NVIDIA مرة واحدة (اضغط Alt+Z، بعدها Instant Replay، بعدها شغّلو).
-  `NVIDIA Instant Replay`
-- الذاكرة والروتينات محفوظة في مجلد data جوه مجلد جارفيس، وما بترفع على GitHub.
-  `data/`
-
-أمثلة بالإنجليزي:
-```
-Jarvis, open Valorant
-Jarvis, what's my GPU temperature?
-Jarvis, next song
-Jarvis, what's the latest news about the Champions League?
-```
-
-عشان تقاطعه وهو بيتكلم، أضغط الاختصار:
-```
-Ctrl + Alt + J
-```
-
-من الأيقونة الجنب الساعة ممكن:
-- توقف الاستماع لكلمة "جارفيس" مؤقتاً
-  `Pause wake word`
-- تفتح ملف السجل لو في مشكلة
-  `Open logs folder`
-- تقفل البرنامج
-  `Quit`
-
-عشان تشوف الأنيميشن براه من غير مايك ولا ذكاء اصطناعي:
-```
-demo.bat
-```
-
-عشان يشتغل براه مع الويندوز:
-```
-add_to_startup.bat
-```
+To choose an Arabic voice, run `voices.bat`, listen to them all, and pick a number.
 
 ---
 
-## ٥. الإعدادات
+## 6. Cost
 
-كل الإعدادات في الملف ده جوه المجلد (افتحه بالمفكرة):
-```
-.env
-```
-
-- طريقة تشغيل المخ: باشتراكك (الافتراضي)، أو بمفتاح API مدفوع بالاستخدام (أسرع شوية)
-  ```
-  JARVIS_BRAIN=pro
-  JARVIS_BRAIN=api
-  ANTHROPIC_API_KEY=sk-ant-...
-  ```
-
-- المخ: الأسرع والأرخص، أو الأذكى والأبطأ شوية
-  ```
-  JARVIS_MODEL=claude-haiku-5-5
-  JARVIS_MODEL=claude-sonnet-5-5
-  ```
-- الاسم البيناديك بيه، ومدينتك للطقس
-  ```
-  JARVIS_USER_NAME=Boss
-  JARVIS_CITY=Cairo
-  ```
-- الصوت العربي: شغّل الملف ده، بيسمّعك كل الأصوات العربية بنفس الجملة السودانية، واختار الأعجبك بالرقم. جارفيس بيتحدّث براه
-  ```
-  voices.bat
-  ```
-- الرد لمن تناديه (افصل بين الخيارات بالعلامة دي |)
-  ```
-  JARVIS_ACK=Yes, sir?|At your service, sir.
-  ```
-- وضع الألعاب: لو داير الأنيميشن والأصوات تظهر فوق الألعاب برضو
-  ```
-  JARVIS_GAME_HUD=true
-  JARVIS_GAME_SOUNDS=true
-  ```
-- التصفيق: كبّر الرقم لو ما بيلقط تصفيقك، أو وقّفه خالص
-  ```
-  JARVIS_CLAP_SENSITIVITY=1.5
-  JARVIS_CLAP=false
-  ```
-- لون الأنيميشن وحجمه ومكانه
-  ```
-  JARVIS_HUD_COLOR=#3DF5FF
-  JARVIS_HUD_SCALE=1.0
-  JARVIS_HUD_POSITION=center
-  ```
-- حساسية المايك: كبّرها لو ما بيسمعك، صغّرها لو بيصحى من الإزعاج
-  ```
-  JARVIS_MIC_SENSITIVITY=1.0
-  ```
-- البحث في النت (بيكلف زيادة شوية، وقّفه لو ما محتاجه)
-  ```
-  JARVIS_WEB_SEARCH=false
-  ```
-
-- اختصارات الديسكورد (لو غيّرتها في الديسكورد). عشان "اطلعني من الروم" يشتغل، أضف اختصار لـ Disconnect في الديسكورد وكتبو هنا
-  ```
-  JARVIS_DISCORD_MUTE_KEY=ctrl+shift+m
-  JARVIS_DISCORD_DEAFEN_KEY=ctrl+shift+d
-  JARVIS_DISCORD_DISCONNECT_KEY=ctrl+shift+f9
-  ```
-- اللقطات: NVIDIA أو Xbox Game Bar
-  ```
-  JARVIS_CLIP_APP=nvidia
-  ```
-- مجلدات زيادة فيها مشاريعك (لو جارفيس ما لقاها براه)
-  ```
-  JARVIS_PROJECT_DIRS=D:\Code;E:\Work
-  ```
-
-بعد أي تعديل واحفظ الملف، جارفيس بيعيد تشغيل نفسه براه في ثواني.
+- **With a Claude subscription**: nothing extra. Commands count toward your plan's usage limits, which are shared with the Claude app.
+- **With an API key**: roughly a tenth of a cent per command, plus one cent per web search.
+- **Speech recognition**: free, runs on your PC with faster-whisper.
+- **Voices**: free, from Microsoft Edge.
 
 ---
 
-## ٦. التكلفة
+## 7. Privacy
 
-- باشتراك Pro: ما في أي دفع زيادة. الاستخدام بينحسب من حدود اشتراكك، ونفس الحدود دي مشتركة مع تطبيق Claude العادي. أوامر جارفيس صغيرة، فما بتاكل كتير
-  `JARVIS_BRAIN=pro`
-- لو اخترت مفتاح API بدل الاشتراك: الأمر الواحد حوالي عُشر سنت، والبحث في النت سنت للبحث الواحد
-  `JARVIS_BRAIN=api`
-- فهم الكلام شغال في جهازك، مجاني
-  `faster-whisper`
-- الصوت مجاني
-  `edge-tts`
+- Your voice recordings never leave your PC. Speech is turned into text locally.
+- The text of your command goes to Claude.
+- The text of the reply goes to Microsoft, or to Google if you turned on the Gemini voice, to be turned into speech.
+- Your screen is only sent to Claude when you ask Jarvis to look at it.
+- Memory and routines are saved in the `data/` folder and are not uploaded to GitHub.
 
 ---
 
-## ٧. الخصوصية
+## 8. Troubleshooting
 
-- صوتك ما بيطلع من جهازك؛ فهم الكلام بيحصل جوه الجهاز
-- النص بس هو البيمشي لـ Claude عشان يفهمه
-- نص الرد بيمشي لخدمة مايكروسوفت عشان يتحول لصوت
-- لقطات الشاشة ما بتمشي لأي مكان إلا لمن تطلب منه يشوف شاشتك
+**He doesn't hear me**
 
----
+Run `run_debug.bat` to see what he hears. If nothing appears, raise `JARVIS_MIC_SENSITIVITY` or choose the right microphone in Windows sound settings. In a game, use the hotkey.
 
-## ٨. مشاكل وحلول
+**He wakes up on his own**
 
-**ما بيسمعني لمن أناديه**
-شغّل نسخة الكونسول وشوف هو سامع شنو:
-```
-run_debug.bat
-```
-لو ما في كلام ظاهر، كبّر حساسية المايك، أو اختار المايك الصاح من إعدادات الصوت في الويندوز.
-وقول الاسم واضح في أول الجملة.
+Set `JARVIS_MIC_SENSITIVITY=0.7`. If typing sets off the clap detection, set `JARVIS_CLAP_SENSITIVITY=0.7`.
 
-**بيصحى براه من غير ما أناديه**
-صغّر الحساسية:
-```
-JARVIS_MIC_SENSITIVITY=0.7
-```
-ولو التصفيق هو السبب (مثلاً الكتابة على الكيبورد قريب من المايك):
-```
-JARVIS_CLAP_SENSITIVITY=0.7
-```
+**Frames drop while he is running**
 
-**فهم الكلام بطيء**
-شوف في الفحص هل شغال على كرت الشاشة ولا المعالج:
+Check that `JARVIS_GAME_WAKE` is not set to `voice`. Then look in `logs/jarvis.log` for `Game in front`. If that line is missing, Jarvis didn't recognize the game: add its `.exe` name to `KNOWN_GAMES` in `jarvis/games.py`. If frames are still low, set `JARVIS_WHISPER_DEVICE=cpu`.
+
+**Speech recognition is slow**
+
+See whether it runs on the graphics card or the CPU:
 ```
 .venv\Scripts\python.exe check.py
 ```
-لو كاتب المعالج وعندك كرت إنفيديا: حدّث تعريف الكرت، وشغّل ملف التثبيت تاني.
-`setup.bat`
+If it says CPU and you have an NVIDIA card, update the driver and run `setup.bat` again.
 
-**الأنيميشن ما ظاهر فوق اللعبة**
-خلي اللعبة على وضع الشاشة الكاملة بدون حواف:
-```
-Windowed Fullscreen / Borderless
-```
+**The animation doesn't show over a game**
 
-**بيقول ما مسجّل دخول**
-شغّل الملف ده وسجّل دخول بحساب الـ Pro:
-```
-login.bat
-```
+It is hidden in games by default. Set `JARVIS_GAME_HUD=true` and run the game in borderless or windowed fullscreen.
 
-**بيقول وصلت حد الاستخدام**
-ده حد اشتراك Pro (كل خمس ساعات)، وبيتجدد براه. نفس الحد مشترك مع تطبيق Claude.
+**He says he isn't signed in**
 
-**بيقول المفتاح غلط (في وضع الـ API بس)**
-افتح الملف وتأكد إنه السطر ده فيه مفتاحك كامل بدون مسافات:
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
+Run `login.bat` and sign in with your Claude account.
 
-**صوت ويندوز آلي بدل الصوت الحلو**
-ده معناه مافي نت، أو خدمة مايكروسوفت واقفة مؤقتاً. بيرجع براه.
+**He says the usage limit was reached**
 
-**الاختصار ما شغال**
-ممكن برنامج تاني ماسكه. غيّره:
-```
-JARVIS_HOTKEY=ctrl+alt+k
-```
+This is your Claude plan's limit. It resets by itself.
+
+**He says the API key is wrong**
+
+Check that `ANTHROPIC_API_KEY` in `.env` holds the whole key with no spaces.
+
+**The voice suddenly sounds robotic**
+
+The internet or Microsoft's voice service is down, so Jarvis is using the built-in Windows voice. It recovers by itself.
+
+**The hotkey does nothing**
+
+Another program may be using it. Choose a different one, for example `JARVIS_HOTKEY=ctrl+alt+k`.
 
 ---
 
-## ٩. هيكل المشروع
+## 9. Project structure
 
 ```
-main.py              نقطة البداية: الأنيميشن، الأيقونة، الاختصار
-config.py            كل الإعدادات
-check.py             فحص شامل للجهاز
+main.py              Entry point: animation, tray icon, hotkey
+config.py            All settings
+check.py             Full self-check
 jarvis/
-  assistant.py       المايسترو: صحيان، تسجيل، سؤال، رد، متابعة
-  overlay.py         أنيميشن الـ HUD
-  audio.py           المايك، السماعات، كشف الكلام، المؤثرات الصوتية
-  stt.py             تحويل الصوت لنص (Whisper)
-  tts.py             تحويل النص لصوت
-  brain_pro.py       التواصل مع Claude باشتراكك (Agent SDK)
-  brain.py           التواصل مع Claude بمفتاح API
-  login.py           تسجيل الدخول بحساب Claude
-  tools.py           مهارات الجهاز
-  textutil.py        كشف كلمة جارفيس وتقطيع الجمل
-  hotkey.py          اختصار الكيبورد
-  voices.py          اختيار الصوت العربي
-  gemini_key.py      تفعيل صوت Gemini
-  games.py           كشف الألعاب (وضع الألعاب)
-  memory.py          الذاكرة الدائمة
-  projects.py        كشف المشاريع وتشغيلها
-  valorant.py        إحصائيات فالو
-  keys.py            إرسال اختصارات الكيبورد (ديسكورد واللقطات)
+  assistant.py       The conductor: wake, record, ask, answer, follow up
+  overlay.py         The HUD animation
+  audio.py           Microphone, speakers, speech and clap detection, sound effects
+  stt.py             Speech to text (Whisper)
+  tts.py             Text to speech
+  brain_pro.py       Claude through your subscription (Agent SDK)
+  brain.py           Claude through an API key
+  login.py           Claude sign-in
+  tools.py           PC skills
+  textutil.py        Wake word matching and sentence splitting
+  hotkey.py          Keyboard shortcut
+  voices.py          Arabic voice picker
+  gemini_key.py      Gemini voice setup
+  games.py           Game detection (game mode)
+  memory.py          Long-term memory
+  projects.py        Finds and launches projects
+  valorant.py        VALORANT stats
+  keys.py            Sends keyboard shortcuts (Discord and clips)
 ```
-
----
-
-## English (quick start)
-
-A Jarvis-style voice assistant for Windows: say **"Jarvis"** (or double-clap, or press `Ctrl+Alt+J`), an Iron-Man HUD animates on screen, and it answers in Sudanese Arabic or English using Claude, while controlling your PC (apps, volume, media, weather, web search, timers, screenshots, reading your screen, long-term memory, routines, Discord mute/deafen, VALORANT rank and match stats, NVIDIA Instant Replay clips, and launching your code projects).
-
-1. Install **Python 3.12** (tick *Add python.exe to PATH*).
-2. Download this repo (**Code → Download ZIP**) and extract it somewhere permanent.
-3. Double-click **`setup.bat`**: installs everything, downloads the speech models, runs a self-check, then opens a browser to sign in with your **Claude Pro/Max** account (or set `JARVIS_BRAIN=api` in `.env` to use an API key instead).
-4. Jarvis starts automatically. Later, use **`run.bat`**; **`add_to_startup.bat`** starts it with Windows.
-
-Speech recognition runs locally with faster-whisper (NVIDIA GPU recommended), voices come from Microsoft Edge neural TTS, and the brain is Claude through the Claude Agent SDK.

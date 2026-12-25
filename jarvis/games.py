@@ -25,7 +25,7 @@ NOT_GAMES = {
 
 
 def foreground_game():
-    """Name of the game process in front, or None."""
+    """(name, pid) of the game process in front, or None."""
     if sys.platform != "win32":
         return None
     from ctypes import wintypes
@@ -46,9 +46,9 @@ def foreground_game():
     try:
         name = psutil.Process(pid.value).name().lower()
     except Exception:
-        return None
+        name = "unknown"  # some anti-cheats hide the process: fall back to the fullscreen test
     if name in KNOWN_GAMES:
-        return name
+        return name, pid.value
     if name in NOT_GAMES:
         return None
     # any other app covering the whole monitor counts as a game
@@ -66,27 +66,58 @@ def foreground_game():
         return None
     m = mi.rcMonitor
     if r.left <= m.left and r.top <= m.top and r.right >= m.right and r.bottom >= m.bottom:
-        return name
+        return name, pid.value
     return None
 
 
+def _alive(pid):
+    import psutil
+
+    return psutil.pid_exists(pid)
+
+
 class GameWatcher(threading.Thread):
-    def __init__(self, on_change, interval=2.0):
+    """
+    Two separate signals:
+      on_front(name | None)  - a game is / isn't the window in front right now
+      on_session(bool)       - a game is running, even if you alt-tabbed out of it
+
+    The second one decides who owns the graphics card. Following the front window
+    there would reload the big speech model onto the GPU on every alt-tab.
+    """
+
+    GRACE = 60.0  # apps that only look like games (fullscreen video...) are let go after this
+
+    def __init__(self, on_front, on_session, interval=2.0):
         super().__init__(daemon=True, name="game-watch")
-        self.on_change = on_change
+        self.on_front = on_front
+        self.on_session = on_session
         self.interval = interval
-        self.current = None
+        self.front = None
+        self.game = None  # (name, pid) that started the session
+        self.last_front = 0.0
 
     def run(self):
         while True:
             try:
-                g = foreground_game()
+                self.step(foreground_game(), time.monotonic())
             except Exception:
-                g = None
-            if (g is None) != (self.current is None):
-                self.current = g
-                try:
-                    self.on_change(g)
-                except Exception:
-                    log.exception("game mode switch failed")
+                log.exception("game mode switch failed")
             time.sleep(self.interval)
+
+    def step(self, g, now):
+        name = g[0] if g else None
+        if (name is None) != (self.front is None):
+            self.front = name
+            self.on_front(name)
+        if g:
+            self.last_front = now
+            started = self.game is None
+            self.game = g
+            if started:
+                self.on_session(True)
+        elif self.game:
+            known = self.game[0] in KNOWN_GAMES
+            if not _alive(self.game[1]) or (not known and now - self.last_front > self.GRACE):
+                self.game = None
+                self.on_session(False)

@@ -167,7 +167,7 @@ class Assistant(threading.Thread):
             if self.cfg.GAME_MODE:
                 from .games import GameWatcher
 
-                GameWatcher(self._on_game).start()
+                GameWatcher(self._on_game, self._on_game_session).start()
             if self.cfg.FOLLOW_DEFAULT_DEVICES and not self.cfg.MIC_DEVICE and not self.cfg.OUTPUT_DEVICE:
                 try:
                     DefaultDeviceWatcher(self.player.reopen, self.mic.reopen).start()
@@ -198,8 +198,21 @@ class Assistant(threading.Thread):
         log.info("Game in front: %s", game) if game else log.info("No game in front")
         if not self.cfg.GAME_HUD:
             self.bridge.hud_enabled.emit(game is None)
+        if self._game_quiet() and not self.active:
+            self.interrupt.set()  # leave the wake-word recorder right away
+
+    def _on_game_session(self, running: bool):
+        """A game started / was closed (alt-tabbing doesn't count)."""
         if self.stt:
-            threading.Thread(target=self.stt.set_game_mode, args=(game is not None,), daemon=True).start()
+            self.stt.set_game_mode(running)
+
+    def _game_quiet(self) -> bool:
+        """
+        True while a game is in front and the wake word is off.
+        Every sound the mic picks up (gunfire, team chat, your own callouts) would
+        otherwise go through Whisper on the CPU, back to back, for the whole match.
+        """
+        return self.in_game is not None and self.cfg.GAME_WAKE != "voice"
 
     def _prepare_acks(self):
         clips = []
@@ -249,6 +262,7 @@ class Assistant(threading.Thread):
         if self.force_listen:
             self.force_listen = False
             self.interrupt.clear()
+            threading.Thread(target=self.stt.prepare, daemon=True).start()  # loads while he says "Yes, sir?"
             self._activate(sound=True)
             self._ack()
             self._conversation("", self.lang, first_timeout=self.cfg.LISTEN_TIMEOUT_SEC)
@@ -269,8 +283,8 @@ class Assistant(threading.Thread):
         while not self.stopping:
             if self._handle_pending():
                 continue
-            if self.paused:
-                time.sleep(0.2)
+            if self.paused or self._game_quiet():
+                self.interrupt.wait(0.2)  # the hotkey and reminders still get through
                 self.mic.flush()
                 continue
             if self.player.busy():  # don't wake-check our own sounds
@@ -382,6 +396,8 @@ class Assistant(threading.Thread):
                 self.force_listen = False
                 self.interrupt.clear()
                 timeout = cfg.LISTEN_TIMEOUT_SEC
+            elif self._game_quiet():
+                break  # one command per key press: don't take game audio for a follow-up
         self._deactivate()
 
     def _respond(self, cmd: str, lang: str):
@@ -428,5 +444,7 @@ class Assistant(threading.Thread):
             text = f"Sir, a reminder: {label}" if label else "Sir, your timer is up."
         self.bridge.user_text.emit("")
         self._say_now(text)
-        if not nested:
+        if self._game_quiet() and not nested:
+            self._deactivate()
+        elif not nested:
             self._conversation("", self.lang, first_timeout=self.cfg.FOLLOWUP_SEC)
